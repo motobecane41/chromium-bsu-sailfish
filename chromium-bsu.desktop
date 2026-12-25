@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chromium B.S.U.
+Icon=chromium-bsu
+Exec=/usr/bin/chromium-bsu
+
+[X-Sailjail]
+Sandboxing=Disabled
