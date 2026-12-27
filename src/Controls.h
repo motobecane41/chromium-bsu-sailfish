@@ -36,6 +36,7 @@ public:
         lastY = p.y;
         return d;
     }
+    bool moving() const { return steering; }
     bool firing() const { return !triggers.empty(); }
     void release(int64_t id) {
         if (steering && id == pilot) steering = false;

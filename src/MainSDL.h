@@ -35,6 +35,7 @@ public:
 
 private:
 	bool exitPressed() const;
+	bool touchHeld(bool fire) const;
 	void drawOverlay();
 	void updateCountdown();
 	int resumeDigit() const;

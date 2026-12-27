@@ -57,21 +57,17 @@ void disc(float radius, Color rgb) {
     }
     glEnd();
 }
-void corner(float x,bool close,bool pressed,bool resume=false) {
+void control(float x,float y,float radius,int icon,bool held) {
     glPushMatrix();
-    glTranslatef(x,ExitButton::center,0);
-    disc(.042f,close ? muted : cyan);
-    disc(.039f,pressed ? (close ? red : 0x167887) : ink);
-    if (close) glRotatef(45,0,0,1);
-    if (resume) {
-        tint(cyan);
-        glBegin(GL_TRIANGLES);
-        glVertex2f(-.012f,-.020f); glVertex2f(.021f,0); glVertex2f(-.012f,.020f);
-        glEnd();
-    } else for (int i : {-1,1}) {
-        if (close) glRotatef(90,0,0,1);
-        rect({close ? 0.f : i*.010f,0,close ? .006f : .011f,.043f},white);
-    }
+    glTranslatef(x,y,0);
+    const Color accent=arcade_accent(icon);
+    disc(radius,accent);
+    disc(radius*.93f,held?accent:icon==ARC_CLOSE?0x992d47:0x151e36);
+    const float unit=radius/6;
+    const auto rows=arcade_icon(icon);
+    for(int j=0;j<7;j++) for(int i=0;i<7;i++)
+        if(rows[j] & (64>>i))
+            rect({(i-3)*unit,(j-3)*unit,unit,unit},held?ink:icon==ARC_CLOSE?white:accent);
     glPopMatrix();
 }
 void action(int id, int held, const char *name) {
@@ -195,7 +191,7 @@ void MainSDL::drawOverlay()
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glTranslatef(aspect/2,0,0);
-    const float edge=aspect/2-ExitButton::center;
+    const float edge=aspect/2-ExitButton::center();
     if (Global::gameMode==Global::Menu) {
         menu(selectedButton());
     }
@@ -215,9 +211,17 @@ void MainSDL::drawOverlay()
                 action(Menu,selectedButton(),"QUITTER LA PARTIE");
             }
         }
-        corner(edge,false,pausePressed(),paused && !n);
+        if (!paused) {
+            // The left zone controls flight by dragging. The right zone fires.
+            const float r=.065f*arcade_size()/100.f;
+            const float x=aspect/2-r-.035f;
+            control(-x,.99f-r,r,ARC_MOVE,touchHeld(false));
+            control(x,.99f-r,r,ARC_FIRE,touchHeld(true));
+        }
+        control(edge,ExitButton::center(),ExitButton::radius(),
+                paused && !n ? ARC_RIGHT : ARC_PAUSE,pausePressed());
     }
-    corner(-edge,true,exitPressed());
+    control(-edge,ExitButton::center(),ExitButton::radius(),ARC_CLOSE,exitPressed());
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();

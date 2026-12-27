@@ -47,6 +47,9 @@
 static ExitButton exitButton;
 bool MainSDL::exitPressed() const { return exitButton.pressed(); }
 static Controls controls;
+bool MainSDL::touchHeld(bool fire) const {
+    return fire ? controls.firing() : controls.moving();
+}
 #include "TouchUI.h"
 static ExitButton pauseButton;
 static TouchUI::Tap tap;
