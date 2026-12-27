@@ -1,6 +1,6 @@
 Name: chromium-bsu
 Version: 0.9.16.1
-Release: 7
+Release: 8
 License: Artistic-Clarified and MIT
 Summary: Chromium B.S.U. for Sailfish OS
 BuildRequires: cmake
